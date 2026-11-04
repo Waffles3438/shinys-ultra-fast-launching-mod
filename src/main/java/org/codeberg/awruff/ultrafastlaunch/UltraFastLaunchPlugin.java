@@ -30,7 +30,6 @@ public final class UltraFastLaunchPlugin implements IMixinConfigPlugin {
                 Log.debug(LogCategory.GENERAL, "[UltraFastLaunch] Could not start prewarm", t);
             }
         }
-        AotCache.start();
 
         try {
             ClassLoader knot = FabricLauncherBase.getLauncher().getTargetClassLoader();
