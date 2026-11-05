@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "ultrafastlaunch",
+  "id": "quickdraw",
   "version": "${version}",
-  "name": "Shiny's Ultra Fast Launching Mod",
-  "description": "Caches Mixin-transformed classes so every launch after the first skips re-applying mixins.",
+  "name": "Quick Draw",
+  "description": "Get to the action sooner.",
   "authors": ["awruff"],
   "license": "GPL-3.0",
-  "environment": "*",
-  "mixins": ["ultrafastlaunch.mixins.json"],
+  "entrypoints": {
+    "preLaunch": ["com.github.awruff.quickdraw.UltraFastLaunchPlugin"]
+  },
   "depends": {
     "fabricloader": ">=0.15.0"
   }

@@ -1,36 +1,32 @@
 plugins {
-    id("java")
+	id("java")
 }
 
-group = "org.codeberg.awruff"
-version = "1.0.0"
-
 repositories {
-    maven("https://maven.fabricmc.net/")
-    mavenCentral()
+	maven("https://maven.fabricmc.net/")
+	mavenCentral()
 }
 
 dependencies {
-    compileOnly("net.fabricmc:fabric-loader:0.15.11")
-    compileOnly("net.fabricmc:sponge-mixin:0.13.3+mixin.0.8.5")
-    compileOnly("org.ow2.asm:asm-tree:9.6")
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.release = 8
-    options.encoding = "UTF-8"
-    options.compilerArgs.add("-Xlint:-options")
+	implementation("net.fabricmc:fabric-loader:0.15.11")
+	implementation("net.fabricmc:sponge-mixin:0.13.3+mixin.0.8.5")
 }
 
 tasks.processResources {
-    inputs.property("version", project.version)
-    filesMatching("fabric.mod.json") {
-        expand("version" to project.version)
-    }
+	val version = version
+	inputs.property("version", version)
+
+	filesMatching("fabric.mod.json") {
+		expand("version" to version)
+	}
+}
+
+tasks.withType<JavaCompile>().configureEach {
+	options.release = 21
+}
+
+tasks.jar {
+	from("LICENSE") {
+		rename { "LICENSE_quickdraw" }
+	}
 }

@@ -1,1 +1,1 @@
-rootProject.name = "shinys-ultra-fast-launching-mod"
+rootProject.name = "quickdraw"
