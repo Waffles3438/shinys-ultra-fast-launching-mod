@@ -22,7 +22,7 @@ tasks.processResources {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-	options.release = 21
+	options.release = 8
 }
 
 tasks.jar {

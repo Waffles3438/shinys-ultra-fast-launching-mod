@@ -8,12 +8,20 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
-record CachingTransformer(IMixinTransformer delegate, TransformCache cache) implements InvocationHandler {
+final class CachingTransformer implements InvocationHandler {
     // Mixin can only generate Target$Name$<32 hex digits> classes after transforming Target, so Target can't be cached.
     private static final Pattern UNCACHEABLE = Pattern.compile(
             "org/spongepowered/asm/synthetic/|mixinextras/sugar/|\\$[0-9a-f]{32}(?![0-9a-f])");
 
-    private static final String OWN_PACKAGE = CachingTransformer.class.getPackageName() + ".";
+    private static final String OWN_PACKAGE = CachingTransformer.class.getPackage().getName() + ".";
+
+    private final IMixinTransformer delegate;
+    private final TransformCache cache;
+
+    CachingTransformer(IMixinTransformer delegate, TransformCache cache) {
+        this.delegate = delegate;
+        this.cache = cache;
+    }
 
     @Override
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {

@@ -30,7 +30,14 @@ import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
 final class TransformCache {
-    private record Entry(long inputCrc, byte[] data) {
+    private static final class Entry {
+        final long inputCrc;
+        final byte[] data;
+
+        Entry(long inputCrc, byte[] data) {
+            this.inputCrc = inputCrc;
+            this.data = data;
+        }
     }
 
     private final Path file;
@@ -59,8 +66,8 @@ final class TransformCache {
 
     byte[] lookup(String name, byte[] input, long inputCrc) {
         Entry entry = entries.get(name);
-        if (entry == null || entry.inputCrc() != inputCrc) return null;
-        return entry.data().length == 0 ? input : entry.data();
+        if (entry == null || entry.inputCrc != inputCrc) return null;
+        return entry.data.length == 0 ? input : entry.data;
     }
 
     void store(String name, byte[] input, long inputCrc, byte[] output) {
@@ -72,7 +79,8 @@ final class TransformCache {
         if (!Files.isRegularFile(file)) return;
         try {
             DataInputStream in = new DataInputStream(new ByteArrayInputStream(Files.readAllBytes(file)));
-            if (!Arrays.equals(in.readNBytes(fingerprint.length), fingerprint)) {
+            byte[] stored = new byte[fingerprint.length];
+            if (in.read(stored) != stored.length || !Arrays.equals(stored, fingerprint)) {
                 Log.info(LogCategory.MIXIN, "[UltraFastLaunch] Mods or environment changed, rebuilding transform cache");
                 return;
             }
@@ -105,9 +113,9 @@ final class TransformCache {
                 for (Map.Entry<String, Entry> e : snapshot) {
                     Entry entry = e.getValue();
                     out.writeUTF(e.getKey());
-                    out.writeLong(entry.inputCrc());
-                    out.writeInt(entry.data().length);
-                    out.write(entry.data());
+                    out.writeLong(entry.inputCrc);
+                    out.writeInt(entry.data.length);
+                    out.write(entry.data);
                 }
             }
             Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE);
